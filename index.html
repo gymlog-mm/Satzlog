@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Satzlog</title>
-<meta name="claude:search" content="Satzlog ist ein Trainingstagebuch fürs Handy, mit dem man Sätze an Fitnessgeräten und bei freien Übungen protokolliert. Man trägt Gewicht und Wiederholungen oder bei Übungen wie Plank die Zeit mit Stoppuhr ein, hakt Sätze ab, nutzt einen Pausen-Timer, legt eigene Übungen und Trainingspläne an, sieht den Fortschritt pro Übung als Diagramm und stempelt Gym-Tage in einem Monatskalender mit Wochenziel ab; wer in jeder Woche eines Monats sein Ziel schafft, bekommt goldene Stempel. Übungen lassen sich zu Supersätzen verbinden. Aufwärmsätze werden markiert und automatisch vorgeschlagen. Gewichte lassen sich in kg oder lb eintragen, mit Umrechner und Seilzug-Übersetzung (1:1, 2:1, 4:1). Persönliche Rekorde (PRs) werden automatisch erkannt und markiert; ein Freunde-Bereich ist angekündigt. Kreideweiße bzw. dunkle Oberfläche mit roten Akzenten wie eine Hantelscheibe, Tab-Leiste unten. Ähnlich einem Gym-Log oder Workout-Tracker.">
+<meta name="claude:search" content="Satzlog ist ein Trainingstagebuch fürs Handy, mit dem man Sätze an Fitnessgeräten und bei freien Übungen protokolliert. Man trägt Gewicht und Wiederholungen oder bei Übungen wie Plank die Zeit mit Stoppuhr ein, hakt Sätze ab, nutzt einen Pausen-Timer, legt eigene Übungen und Trainingspläne an, sieht den Fortschritt pro Übung als Diagramm und stempelt Gym-Tage in einem Monatskalender mit Wochenziel ab; wer in jeder Woche eines Monats sein Ziel schafft, bekommt goldene Stempel. Übungen lassen sich zu Supersätzen verbinden. Körpergewicht lässt sich mit Verlauf und Diagramm festhalten. Aufwärmsätze werden markiert und automatisch vorgeschlagen. Gewichte lassen sich in kg oder lb eintragen, mit Umrechner und Seilzug-Übersetzung (1:1, 2:1, 4:1). Persönliche Rekorde (PRs) werden automatisch erkannt und markiert; ein Freunde-Bereich ist angekündigt. Kreideweiße bzw. dunkle Oberfläche mit roten Akzenten wie eine Hantelscheibe, Tab-Leiste unten. Ähnlich einem Gym-Log oder Workout-Tracker.">
 <meta name="description" content="Trainingstagebuch für Sätze an Maschinen und freien Übungen. Daten bleiben auf deinem Gerät.">
 <meta name="theme-color" content="#c8202a">
 <link rel="manifest" href="manifest.webmanifest">
@@ -99,7 +99,7 @@ font:700 19px/1 inherit;font-family:inherit;text-align:center;font-variant-numer
 .timer.work{background:var(--acc);color:var(--on)}.timer.work .bar{background:var(--on);opacity:.6}
 /* Felder */
 label.f{display:grid;gap:6px;font-weight:600;font-size:15px}
-input[type=text],input[type=search],input[type=number],select,textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--sf);color:var(--ink);font:16px/1.3 inherit;font-family:inherit;padding:8px 12px}
+input[type=text],input[type=date],input[type=search],input[type=number],select,textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--sf);color:var(--ink);font:16px/1.3 inherit;font-family:inherit;padding:8px 12px}
 .seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .seg button{appearance:none;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;min-height:44px;padding:6px 16px;font:600 15px inherit;font-family:inherit;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -148,6 +148,13 @@ max-width:664px;margin:0 auto;background:var(--ink);color:var(--bg);border-radiu
 .tabs{position:fixed;z-index:7;left:0;right:0;bottom:0;background:var(--sf);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .tabs a{height:var(--nav);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--mut);text-decoration:none;font-size:12px;font-weight:600}
 .tabs a svg{width:24px;height:24px}
+/* Körpergewicht */
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;text-align:left}
+.bwform{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}
+@media(max-width:420px){.bwform{grid-template-columns:1fr 1fr}.bwform .btn{grid-column:1/-1}}
+.bwlist{list-style:none;margin:0;padding:0}
+.bwlist li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.dlt{font-size:14px;font-weight:600}.dlt.up{color:var(--acc)}.dlt.down{color:var(--blue)}
 /* Aufwärmsätze */
 .snum{appearance:none;border:0;background:transparent;color:inherit;font:inherit;min-width:36px;min-height:44px;border-radius:10px;cursor:pointer;padding:0}
 .snum:hover{background:var(--sf2)}
@@ -334,7 +341,8 @@ function fix(s){
     if(!s.exercises.some(e=>e.mode==='time'))TIME_EX.forEach(([n,g,r])=>{if(!s.exercises.some(e=>e.name===n))s.exercises.push({id:uid(),name:n,type:'free',group:g,note:'',rest:r,mode:'time'})})}
   s.work=s.work||null;
   s.plans=Array.isArray(s.plans)?s.plans:[];s.workouts=Array.isArray(s.workouts)?s.workouts:[];s.stamps=Array.isArray(s.stamps)?s.stamps.filter(x=>typeof x==='string'&&/^\d{4}-\d\d-\d\d$/.test(x)):[];
-  s.settings=Object.assign({rest:90,sound:true,weekGoal:3},s.settings||{});s.active=s.active||null;s.timer=s.timer||null;return s;
+  s.bw=Array.isArray(s.bw)?s.bw.filter(x=>x&&/^\d{4}-\d\d-\d\d$/.test(x.d)&&x.w>0).sort((a,b)=>a.d<b.d?-1:1):[];
+  s.settings=Object.assign({rest:90,sound:true,weekGoal:3,bwUnit:'kg'},s.settings||{});s.active=s.active||null;s.timer=s.timer||null;return s;
 }
 let S=load();
 let persistAsked=false;
@@ -481,7 +489,7 @@ function tick(){
 setInterval(tick,250);
 
 /* ---------- Routing ---------- */
-const VIEWS={freunde:renderFriends,training:renderTraining,kalender:renderCalendar,plaene:renderPlans,uebungen:renderExercises,verlauf:renderHistory};
+const VIEWS={gewicht:renderWeight,freunde:renderFriends,training:renderTraining,kalender:renderCalendar,plaene:renderPlans,uebungen:renderExercises,verlauf:renderHistory};
 let view='training',detailId=null,exFilter='all',exQ='',chartMode='max';
 function route(){
   const h=location.hash.slice(1);view=VIEWS[h]?h:'training';
@@ -501,6 +509,7 @@ function renderTraining(){
       <p>Starte frei oder mit einem Plan. Zu jeder Übung siehst du, was du beim letzten Mal geschafft hast.</p>
       <button type="button" class="btn primary big" data-act="startFree">Freies Training starten</button>
       ${goalCard(gymDays(),true)}
+      ${bwCard()}
     </section>
     <section class="stack" style="margin-top:28px">
       <h2>Mit Plan starten</h2>
@@ -718,6 +727,10 @@ function drawChart(h,DU='kg'){
   const tm0=chartMode==='tmax'||chartMode==='tsum',pts=h.map(x=>({t:x.t,v:tm0?x[chartMode]:toU(x[chartMode],DU)})).filter(p=>p.v>0);
   if(pts.length<2){s.remove();fig.insertAdjacentHTML('beforeend','<div class="msg">Ab zwei Trainings mit dieser Übung siehst du hier deinen Verlauf.</div>');return}
   const tmode=chartMode==='tmax'||chartMode==='tsum',unit=tmode?' min':chartMode==='vol'?' '+DU+' Vol.':' '+DU,fv=v=>tmode?mmss(v):fw(Math.round(v));
+  plotLine(s,pts,fv,p=>`${fshort(p.t)}: ${tmode?mmss(p.v):fw(r2(p.v))}${unit}`);
+}
+function plotLine(s,pts,fv,tip){
+  if(chartRO)chartRO.disconnect();
   const draw=()=>{
     const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
     const pl=46,pr=14,pt=16,pb=28,small=W<520;
@@ -729,7 +742,7 @@ function drawChart(h,DU='kg'){
     g+=pts.map((p,i)=>(i%step===0||i===pts.length-1)?`<text x="${x(i)}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--mut)">${fshort(p.t)}</text>`:'').join('');
     const d=pts.map((p,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(p.v).toFixed(1)).join(' ');
     g+=`<path d="${d}" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
-    g+=pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.v)}" r="4.5" fill="var(--sf)" stroke="var(--acc)" stroke-width="2.5"><title>${fshort(p.t)}: ${tmode?mmss(p.v):fw(r2(p.v))}${unit}</title></circle>`).join('');
+    g+=pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.v)}" r="4.5" fill="var(--sf)" stroke="var(--acc)" stroke-width="2.5"><title>${esc(tip(p))}</title></circle>`).join('');
     s.innerHTML=g;
   };
   chartRO=new ResizeObserver(draw);chartRO.observe(s);
@@ -821,15 +834,66 @@ function renderCalendar(){
     <p class="muted" style="margin-top:8px;font-size:15px">Tippe auf einen Tag, um ihn abzustempeln. Tage, an denen du ein Training gespeichert hast, werden automatisch gestempelt. Ein Monat zählt mit allen Wochen, deren Donnerstag in ihm liegt.</p>`;
 }
 function calDay(k){
+  const bwe=S.bw.find(x=>x.d===k),bwl=bwe?`<p class="muted">Körpergewicht: <b>${fwu(bwe.w,bwU())}</b></p>`:'';
   const ws=S.workouts.filter(w=>dkey(w.start)===k),manual=S.stamps.includes(k),CP=prPass();
   const title=kdate(k).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   if(ws.length){
-    openDlg(title,`<p>Automatisch gestempelt – an diesem Tag hast du trainiert:</p>${ws.map(w=>`<div class="card"><b>${esc(w.name)}</b><p class="meta">${ftime(w.start)} · ${fdur(w.end-w.start)} · ${w.entries.reduce((a,e)=>a+work(e.sets).length,0)} Sätze</p><p class="muted" style="font-size:15px;margin-top:6px">${w.entries.map(e=>esc(exName(e.exId,e.name))).join(', ')}</p>${CP.byW.has(w.id)?`<ul class="prlist" style="margin-top:10px">${CP.byW.get(w.id).map(x=>`<li>${PRB}<span><b>${esc(x.ex)}</b> · ${esc(x.txt)}</span></li>`).join('')}</ul>`:''}</div>`).join('')}`,{hideOk:true,cancel:'Schließen'});
+    openDlg(title,`${bwl}<p>Automatisch gestempelt – an diesem Tag hast du trainiert:</p>${ws.map(w=>`<div class="card"><b>${esc(w.name)}</b><p class="meta">${ftime(w.start)} · ${fdur(w.end-w.start)} · ${w.entries.reduce((a,e)=>a+work(e.sets).length,0)} Sätze</p><p class="muted" style="font-size:15px;margin-top:6px">${w.entries.map(e=>esc(exName(e.exId,e.name))).join(', ')}</p>${CP.byW.has(w.id)?`<ul class="prlist" style="margin-top:10px">${CP.byW.get(w.id).map(x=>`<li>${PRB}<span><b>${esc(x.ex)}</b> · ${esc(x.txt)}</span></li>`).join('')}</ul>`:''}</div>`).join('')}`,{hideOk:true,cancel:'Schließen'});
     return;
   }
-  openDlg(title,manual?'<p>Dieser Tag ist abgestempelt. Möchtest du den Stempel entfernen?</p>':'<p>Warst du an diesem Tag im Gym? Dann stempel ihn ab.</p>',
+  openDlg(title,bwl+(manual?'<p>Dieser Tag ist abgestempelt. Möchtest du den Stempel entfernen?</p>':'<p>Warst du an diesem Tag im Gym? Dann stempel ihn ab.</p>'),
     {ok:manual?'Stempel entfernen':'Abstempeln',danger:manual,onOk:()=>{
       goldWatch(k,()=>{S.stamps=manual?S.stamps.filter(x=>x!==k):[...S.stamps,k].sort()});save();render();toast(manual?'Stempel entfernt.':'Abgestempelt – stark!');return true}});
+}
+
+/* ---------- Körpergewicht ---------- */
+let bwRange=90;
+const bwU=()=>S.settings.bwUnit==='lb'?'lb':'kg';
+const bwLast=()=>S.bw[S.bw.length-1]||null;
+function dlt(kg,u){if(kg==null)return '–';const v=r2(toU(kg,u));return v===0?'±0 '+u:(v>0?'+':'−')+fw(Math.abs(v))+' '+u}
+function bwCard(){
+  const l=bwLast(),u=bwU();
+  const ago=l?Math.round((kdate(dkey(Date.now()))-kdate(l.d))/864e5):0;
+  return `<a class="card" href="#gewicht" style="display:flex;justify-content:space-between;align-items:center;gap:12px;text-decoration:none;color:inherit;margin-top:12px"><span><b>${l?'Körpergewicht: '+fwu(l.w,u):'Körpergewicht eintragen'}</b><span class="meta">${l?(ago===0?'Heute eingetragen':ago===1?'Gestern eingetragen':`Vor ${ago} Tagen eingetragen`)+' · Verlauf ansehen':'Verfolge, wie sich dein Gewicht entwickelt'}</span></span><span class="tag f" style="flex-shrink:0">${l&&ago===0?'Ansehen':'Eintragen'}</span></a>`;
+}
+function bwAt(daysAgo){const t=kdate(dkey(Date.now()-daysAgo*864e5));let r=null;for(const x of S.bw){if(kdate(x.d)<=t)r=x;else break}return r}
+function renderWeight(){
+  const u=bwU(),l=bwLast(),first=S.bw[0],today=dkey(Date.now()),te=S.bw.find(x=>x.d===today);
+  const b30=bwAt(30),b7=bwAt(7);
+  const val=te?fw(r2(toU(te.w,u))):'';
+  const rng=[[30,'30 Tage'],[90,'90 Tage'],[365,'1 Jahr'],[0,'Alles']];
+  main.innerHTML=`<div class="vhead"><h1>Körpergewicht</h1>
+    <div class="seg" role="group" aria-label="Einheit" style="margin:0">${['kg','lb'].map(x=>`<button type="button" data-act="bwUnit" data-u="${x}" aria-pressed="${u===x}">${x}</button>`).join('')}</div></div>
+    <form class="card stack" id="bwf" novalidate>
+      <div class="bwform">
+        <label class="f">Datum<input type="date" name="d" value="${today}" max="${today}" required></label>
+        <label class="f">Gewicht (${u})<input type="text" inputmode="decimal" name="w" value="${val}" placeholder="z. B. ${u==='lb'?'180':'80,5'}" autocomplete="off" enterkeyhint="done"></label>
+        <button type="submit" class="btn primary">Speichern</button>
+      </div>
+      <p class="muted" style="font-size:14px;margin:0">Tipp: Wiege dich möglichst zur gleichen Zeit, z. B. morgens nach dem Aufstehen. Dann lassen sich die Werte gut vergleichen. Pro Tag zählt ein Eintrag.</p>
+    </form>
+    ${l?`<div class="stats"><div class="stat"><span>Aktuell</span><b>${fwu(l.w,u)}</b></div><div class="stat"><span>7 Tage</span><b>${b7&&b7!==l?dlt(l.w-b7.w,u):'–'}</b></div><div class="stat"><span>30 Tage</span><b>${b30&&b30!==l?dlt(l.w-b30.w,u):'–'}</b></div></div>
+    ${S.bw.length>1?`<p class="muted" style="margin:-4px 0 12px">Seit deinem ersten Eintrag (${fshort(kdate(first.d))}): <b>${dlt(l.w-first.w,u)}</b></p>`:''}
+    <div class="seg" role="group" aria-label="Zeitraum">${rng.map(([k,t])=>`<button type="button" data-act="bwRange" data-k="${k}" aria-pressed="${bwRange===k}">${t}</button>`).join('')}</div>
+    <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Verlauf Körpergewicht"></svg></div>
+    <h2 style="margin-bottom:6px">Alle Einträge</h2>
+    <ul class="bwlist">${S.bw.slice().reverse().map((x,i,a)=>{const prev=a[i+1],d=prev?x.w-prev.w:null,dv=d==null?0:r2(toU(d,u));
+      return `<li><span><b>${fw(r2(toU(x.w,u)))} ${u}</b> <span class="meta" style="display:inline">${kdate(x.d).toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'})}</span>${d!=null&&dv!==0?` <span class="dlt ${dv>0?'up':'down'}">${dlt(d,u)}</span>`:''}</span><button type="button" class="icon" data-act="bwDel" data-d="${x.d}" aria-label="Eintrag vom ${kdate(x.d).toLocaleDateString('de-DE')} löschen">${ICON.del}</button></li>`}).join('')}</ul>`
+    :'<p class="empty">Noch keine Einträge. Trag oben dein heutiges Gewicht ein – ab zwei Einträgen siehst du hier deinen Verlauf.</p>'}
+    <p class="foot">Dein Körpergewicht wird wie alle Daten nur auf diesem Gerät gespeichert.</p>`;
+  $('#bwf').addEventListener('submit',e=>{e.preventDefault();const fd=new FormData(e.target),d=String(fd.get('d')||''),v=num(fd.get('w'));
+    if(!/^\d{4}-\d\d-\d\d$/.test(d)||d>today){toast('Bitte ein gültiges Datum wählen (nicht in der Zukunft).');return}
+    const kg=v==null?null:fromU(v,u);
+    if(kg==null||kg<20||kg>400){toast(`Bitte ein Gewicht zwischen ${u==='lb'?'45 und 880 lb':'20 und 400 kg'} eintragen.`);e.target.w.focus();return}
+    const ex=S.bw.find(x=>x.d===d);if(ex)ex.w=kg;else{S.bw.push({d,w:kg});S.bw.sort((a,b)=>a.d<b.d?-1:1)}
+    save();render();toast(ex?'Eintrag aktualisiert.':'Gewicht gespeichert.')});
+  if(S.bw.length){
+    const from=bwRange?dkey(Date.now()-bwRange*864e5):'0';
+    const pts=S.bw.filter(x=>x.d>=from).map(x=>({t:kdate(x.d).getTime(),v:toU(x.w,u)}));
+    const fig=$('#fig'),sv=$('#chart');
+    if(pts.length<2){if(chartRO)chartRO.disconnect();sv.remove();fig.insertAdjacentHTML('beforeend',`<div class="msg">${S.bw.length<2?'Ab zwei Einträgen siehst du hier deinen Verlauf.':'In diesem Zeitraum gibt es weniger als zwei Einträge. Wähle einen längeren Zeitraum.'}</div>`);}
+    else plotLine(sv,pts,v=>fw(Math.round(v*10)/10),p=>`${fshort(p.t)}: ${fw(r2(p.v))} ${u}`);
+  }
 }
 
 /* ---------- Freunde (in Arbeit) ---------- */
@@ -854,6 +918,7 @@ function renderHistory(){
   const thisWeek=S.workouts.filter(w=>w.start>=wk.getTime()).length;
   const totalSets=S.workouts.reduce((a,w)=>a+w.entries.reduce((b,e)=>b+work(e.sets).length,0),0);
   main.innerHTML=`<div class="vhead"><h1>Verlauf</h1></div>
+    ${bwCard()}
     <div class="stats"><div class="stat"><span>Diese Woche</span><b>${thisWeek}</b></div><div class="stat"><span>Trainings</span><b>${S.workouts.length}</b></div><div class="stat"><span>Sätze gesamt</span><b>${totalSets}</b></div></div>
     ${W.length?W.map(w=>{const sets=w.entries.reduce((a,e)=>a+work(e.sets).length,0),wu=w.entries.reduce((a,e)=>a+e.sets.length,0)-sets,vol=w.entries.reduce((a,e)=>a+work(e.sets).reduce((b,s)=>b+(s.w||0)*(s.r||0),0),0);
       return `<details class="wo"><summary><span><b>${esc(w.name)}</b><span class="meta">${fdate(w.start)} · ${fdur(w.end-w.start)} · ${sets} Sätze${wu?` + ${wu} Aufwärm`:''}${vol?` · ${fw(Math.round(vol))} kg Volumen`:''}${P.byW.has(w.id)?` · <span class="prb">${P.byW.get(w.id).length} PR</span>`:''}</span></span>${ICON.chev}</summary>
@@ -895,7 +960,7 @@ function openSettings(){
     <p class="muted" style="font-size:14px"><a href="datenschutz.html">Datenschutz &amp; Hinweise</a></p>`,{onOk:fd=>{
       S.settings.rest=Math.max(0,Math.min(900,num(fd.get('rest'))??90));S.settings.sound=fd.get('sound')==='on';save();toast('Einstellungen gespeichert.');return true}});
 }
-const exportText=()=>JSON.stringify({app:'satzlog',v:1,exportedAt:new Date().toISOString(),data:{exercises:S.exercises,plans:S.plans,workouts:S.workouts,stamps:S.stamps,settings:S.settings}},null,1);
+const exportText=()=>JSON.stringify({app:'satzlog',v:1,exportedAt:new Date().toISOString(),data:{exercises:S.exercises,plans:S.plans,workouts:S.workouts,stamps:S.stamps,bw:S.bw,settings:S.settings}},null,1);
 async function doExport(){
   const d=new Date(),name=`satzlog-sicherung-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;
   const text=exportText();
@@ -910,7 +975,7 @@ function doImport(text){
   const d=o&&o.data;
   if(!d||!Array.isArray(d.exercises)||!Array.isArray(d.workouts)){toast('Die Datei ist keine Satzlog-Sicherung.');return}
   ask('Sicherung einspielen?',`Die Sicherung enthält ${d.workouts.length} Trainings und ${d.exercises.length} Übungen. Sie ersetzt alle Daten auf diesem Gerät.`,'Ersetzen',()=>{
-    S=fix({v:1,exercises:d.exercises,plans:d.plans,workouts:d.workouts,stamps:d.stamps,settings:d.settings,active:null,timer:null});save();render();toast('Sicherung eingespielt.')});
+    S=fix({v:1,exercises:d.exercises,plans:d.plans,workouts:d.workouts,stamps:d.stamps,bw:d.bw,settings:d.settings,active:null,timer:null});save();render();toast('Sicherung eingespielt.')});
 }
 $('#importFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(doImport);e.target.value=''});
 
@@ -969,6 +1034,9 @@ document.addEventListener('click',e=>{
     case 'warmToggle':{const st=A.entries[i].sets[j];st.warm=!st.warm;if(st.warm){const k=A.entries[i].sets.indexOf(st);/* Aufwärmsätze nach vorn sortieren */}
       save();render();toast(st.warm?'Als Aufwärmsatz markiert – zählt nicht für PRs.':'Wieder ein Arbeitssatz.');break}
     case 'warmGen':warmGen(i);break;
+    case 'bwUnit':S.settings.bwUnit=b.dataset.u==='lb'?'lb':'kg';save();render();break;
+    case 'bwRange':bwRange=+b.dataset.k;render();break;
+    case 'bwDel':{const d=b.dataset.d;ask('Eintrag löschen?',`Der Eintrag vom ${kdate(d).toLocaleDateString('de-DE')} wird entfernt.`,'Löschen',()=>{S.bw=S.bw.filter(x=>x.d!==d);save();render();toast('Eintrag gelöscht.')});break}
     case 'unitToggle':{const ex=exById(A.entries[i].exId);if(ex){ex.unit=ex.unit==='lb'?'kg':'lb';save();render();toast(`${ex.name}: Gewichte jetzt in ${ex.unit}. Deine Werte wurden umgerechnet.`)}break}
     case 'goalEdit':goalEdit();break;
     case 'stampToday':{const k=dkey(Date.now());goldWatch(k,()=>{if(!S.stamps.includes(k))S.stamps.push(k);S.stamps.sort()});save();render();toast('Heute abgestempelt – stark!');break}
