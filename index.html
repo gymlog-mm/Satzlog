@@ -1163,10 +1163,10 @@ function openCalc(pre){
   const A=S.active,cand=[...new Set([...(pre&&pre.exId?[pre.exId]:[]),...(A?A.entries.map(e=>e.exId):[])])].map(id=>({id,b:bestSet(id)})).filter(x=>x.b&&exById(x.id)&&!isTime(exById(x.id)));
   const f=pre&&pre.exId?bestSet(pre.exId):null,u0=pre&&pre.exId?unitOf(pre.exId):'kg';
   openDlg('Rechner',`<section class="stack"><h3>Arbeitsgewicht aus deinem Maximum</h3>
-    <p class="muted" style="font-size:15px">Trag einen schweren Satz ein, z. B. 100 kg × 2. Die App schätzt daraus dein Maximum und zeigt, welches Gewicht zu deinen Wiederholungen passt.</p>
+    <p class="muted" style="font-size:15px">Trag einen schweren Satz ein – Gewicht und wie viele Wiederholungen du geschafft hast, z. B. 100 kg × 2. Die App schätzt daraus dein Maximum und zeigt, welches Gewicht zu deinen Wiederholungen passt.</p>
     ${cand.length?`<div class="row" style="gap:6px">${cand.map(x=>{const e=exById(x.id),U=unitOf(x.id);return `<button type="button" class="btn ghost small" data-act="calcFill" data-w="${r2(toU(x.b.w,U))}" data-r="${x.b.r}" data-u="${U}">${esc(e.name)}: ${fw(r2(toU(x.b.w,U)))} ${U} × ${x.b.r}</button>`}).join('')}</div>`:''}
-    <div class="row" style="flex-wrap:nowrap;gap:10px"><label class="f" style="flex:1">Gewicht<input type="text" inputmode="decimal" id="mw" data-calc value="${f?fw(r2(toU(f.w,u0))):'100'}" autocomplete="off"></label>
-      <label class="f" style="flex:1">Geschafft (Wdh.)<input type="number" inputmode="numeric" min="1" max="12" id="mr" data-calc value="${f?f.r:2}"></label>
+    <div class="row" style="flex-wrap:nowrap;gap:10px;align-items:flex-end"><label class="f" style="flex:1">Gewicht<input type="text" inputmode="decimal" id="mw" data-calc value="${f?fw(r2(toU(f.w,u0))):'100'}" autocomplete="off"></label>
+      <label class="f" style="flex:1">Wdh.<input type="number" inputmode="numeric" min="1" max="12" id="mr" data-calc value="${f?f.r:2}"></label>
       <div class="radio" style="align-self:end"><label><input type="radio" name="mu" value="kg" data-calc ${u0!=='lb'?'checked':''}>kg</label><label><input type="radio" name="mu" value="lb" data-calc ${u0==='lb'?'checked':''}>lb</label></div></div>
     <p class="calcout" id="mo" aria-live="polite"></p>
     <div class="row" style="flex-wrap:nowrap;gap:10px;align-items:flex-end"><label class="f" style="flex:1">Dein Ziel: Wdh. von<input type="number" inputmode="numeric" min="1" max="30" id="ta" data-calc value="${pre&&pre.a||8}"></label><label class="f" style="flex:1">bis<input type="number" inputmode="numeric" min="1" max="30" id="tb" data-calc value="${pre&&pre.b||12}"></label></div>
@@ -1174,7 +1174,7 @@ function openCalc(pre){
     <details class="help"><summary>Alle Wiederholungen im Überblick</summary><table class="mtab" id="mtab"></table></details>
     <p class="muted" style="font-size:13px">Schätzung nach der Epley-Formel – am genauesten mit Sätzen von 1 bis 5 Wiederholungen, ab 10 Wiederholungen eher ungenau. Teste schwere Gewichte nur mit Sicherung (Partner oder Ablagen). Ein Satz mit 3–5 schweren Wiederholungen liefert fast genauso gute Werte wie ein Maximalversuch.</p></section>
     <section class="stack card"><h3>kg ⇄ lb</h3>
-    <div class="row" style="flex-wrap:nowrap"><label class="f" style="flex:1">Gewicht<input type="text" inputmode="decimal" id="cv" data-calc value="20" autocomplete="off"></label>
+    <div class="row" style="flex-wrap:nowrap;align-items:flex-end"><label class="f" style="flex:1">Gewicht<input type="text" inputmode="decimal" id="cv" data-calc value="20" autocomplete="off"></label>
     <div class="radio" style="align-self:end"><label><input type="radio" name="cu" value="kg" data-calc checked>kg</label><label><input type="radio" name="cu" value="lb" data-calc>lb</label></div></div>
     <p class="calcout" id="co" aria-live="polite"></p><p class="muted" style="font-size:14px">1 lb = 0,4536 kg · 1 kg = 2,2046 lb</p></section>
     <section class="stack card"><h3>Seilzug: was wirkt am Griff?</h3>
