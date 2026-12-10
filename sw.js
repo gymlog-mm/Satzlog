@@ -1,5 +1,5 @@
 // Satzlog Service Worker: macht die App offline nutzbar. Keine Daten verlassen das Gerät.
-const CACHE = 'satzlog-v8';
+const CACHE = 'satzlog-v9';
 const FILES = ['./', './index.html', './manifest.webmanifest', './datenschutz.html',
   './icon.svg', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 self.addEventListener('install', e => {
