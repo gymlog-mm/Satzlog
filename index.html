@@ -180,6 +180,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;text-alig
 .snum{appearance:none;border:0;background:transparent;color:inherit;font:inherit;min-width:36px;min-height:44px;border-radius:10px;cursor:pointer;padding:0}
 .snum:hover{background:var(--sf2)}
 .snum.w{color:var(--blue);background:var(--sf2);font-size:17px}
+.sets input::placeholder{color:var(--mut);opacity:.55;font-weight:400}
 .sets tr.warm input{font-weight:500;color:var(--mut)}
 .whint{font-size:13px;color:var(--mut);margin-top:8px}
 /* Einheiten & Seilzug */
@@ -635,6 +636,7 @@ function renderEntry(e,i,f){
       <td><button type="button" class="check" data-act="toggleDone" data-i="${i}" data-j="${j}" aria-pressed="${!!s.done}" aria-label="Satz ${j+1} erledigt">${ICON.check}</button></td>
       <td><button type="button" class="icon" data-act="delSet" data-i="${i}" data-j="${j}" aria-label="Satz ${j+1} löschen">${ICON.del}</button></td></tr>`}).join('')})()}</tbody></table>
     <div class="row between"><div class="row" style="gap:8px"><button type="button" class="btn ghost small" data-act="addSet" data-i="${i}">+ Satz</button>${tm?'':`<button type="button" class="btn ghost small" data-act="warmGen" data-i="${i}">Aufwärmen</button>`}<button type="button" class="btn ghost small" data-act="tgtEdit" data-i="${i}">${e.target?'Ziel '+tgtStr(ex,e.target):'Ziel setzen'}</button></div>${tm?'<span class="muted" style="font-size:13px">Play startet die Uhr, Stopp speichert deine gehaltene Zeit. Sek. = dein Ziel (Signalton).</span>':''}</div>
+    ${!tm&&e.target&&e.target.repsMax>e.target.reps?`<p class="whint">Ziel ${repStr(e.target)} Wdh. – trag bei jedem Satz die genaue Zahl ein, die du geschafft hast, auch wenn es weniger sind (z. B. 4).</p>`:''}
     ${e.sets.some(x=>x.warm)?'':'<p class="whint">Tipp auf die Satznummer, um einen Aufwärmsatz (W) zu markieren – zählt nicht für PRs und Statistik.</p>'}
   </article>`;
 }
@@ -1235,7 +1237,9 @@ document.addEventListener('click',e=>{
     case 'pickEx':pickExercise(id=>{A.entries.push(newEntry(id));save();render();const arts=main.querySelectorAll('.ex');arts[arts.length-1]?.scrollIntoView({block:'start',behavior:'smooth'})});break;
     case 'pickOne':{dlg.close();const cb=pickCb;pickCb=null;cb&&cb(b.dataset.id);break}
     case 'pickNew':{const cb=pickCb;exEditor(null,ex=>{dlg.close();pickCb=null;cb&&cb(ex.id)},b.dataset.name);break}
-    case 'toggleDone':{const en=A.entries[i],s=en.sets[j];s.done=!s.done;
+    case 'toggleDone':{const en=A.entries[i],s=en.sets[j];
+      if(!s.done&&!s.warm&&s.r==null&&en.target&&en.target.repsMax>en.target.reps&&!isTime(exById(en.exId))){const inp=main.querySelector(`input[data-f=r][data-i="${i}"][data-j="${j}"]`);inp&&inp.focus();toast(`Trag zuerst ein, wie viele Wiederholungen du geschafft hast (Ziel ${repStr(en.target)}).`);break}
+      s.done=!s.done;
       const fk=isTime(exById(en.exId))?'s':'r';if(S.work&&S.work.i===i&&S.work.j===j)S.work=null;
       if(s.done){if(s[fk]==null&&en.target&&!s.warm)s[fk]=en.target.reps;if(s.warm){const ex=exById(en.exId),r=Math.min(60,ex?ex.rest:S.settings.rest);if(r>0)startTimer(r,'Aufwärmen · '+exName(en.exId,en.name))}else{const pr=livePR().mark.get(s);afterSet(i,!!pr);if(pr)prToast(en,pr)}}
       save();render();if(s.done&&ssScroll!=null){main.querySelectorAll('.ex')[ssScroll]?.scrollIntoView({behavior:'smooth',block:'start'})}ssScroll=null;break}
